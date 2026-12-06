@@ -36,13 +36,8 @@ embeddings keep core behaviors reproducible in local tests and in the static dem
 
 ## How To Demo Locally
 
-Backend unit and context verification:
-
-```bash
-cd backend
-MAVEN_OPTS="-Xmx512m" JAVA_HOME=$(/usr/libexec/java_home -v 23) \
-  mvn -B -o test -DargLine="-Xmx384m" -Dtest='!Redis*'
-```
+Use JDK 21 and Maven for backend verification. See the [README execution section](../README.md#실행)
+for the commands to run the basic tests and the Docker-backed Redis tests separately.
 
 Static console verification:
 
