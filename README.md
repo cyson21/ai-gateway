@@ -85,7 +85,7 @@ Bearer API 키 -> SHA-256 조회 -> 조직 식별
 
 ## 실행
 
-기본 테스트는 Java 21과 Maven으로 실행합니다. 아래 명령은 Docker가 필요한 Redis 테스트를 제외합니다.
+아래 명령 블록은 각각 저장소의 최상위 폴더에서 시작합니다. 백엔드 테스트에는 Java 21과 Maven이 필요합니다. 첫 번째 명령은 Docker가 필요한 Redis 테스트를 제외합니다.
 
 ```bash
 cd backend
