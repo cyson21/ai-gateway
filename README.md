@@ -2,15 +2,17 @@
 
 [![CI](https://github.com/cyson21/ai-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/cyson21/ai-gateway/actions/workflows/ci.yml)
 
-여러 서비스가 대규모 언어 모델(LLM)을 호출할 때 인증과 사용량 제한을 한곳에서 처리하도록 Spring WebFlux로 만든 게이트웨이입니다. 조직마다 호출 한도를 두고 다른 조직의 캐시를 재사용하지 않도록 했습니다. 기본 설정은 테스트용 모델 제공자 두 개를 사용하며, 첫 호출이 실패하면 정해진 한도 안에서 다른 모델을 호출하는지 테스트합니다.
+여러 서비스가 대규모 언어 모델(LLM)을 호출할 때 인증과 사용량 제한을 한곳에서 관리할 수 있도록 Spring WebFlux로 게이트웨이를 만들었습니다. 조직마다 호출 한도를 따로 두고, 이미 받아 둔 답변도 같은 조직의 요청에만 재사용합니다.
 
-[테스트용 모델 설정 코드](backend/src/main/java/com/example/gateway/config/GatewayPipelineConfig.java) · [대체 모델 호출 테스트](backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)
+기본 설정에서는 테스트용 모델 제공자 두 개로 실행합니다. 먼저 선택한 제공자를 호출하다 실패하면 정해진 목록에서 다른 제공자를 시도합니다. 재시도 한도에 도달하면 호출을 멈춥니다.
+
+[백엔드 테스트와 관리 화면 빌드](#실행) · [테스트용 모델 설정 코드](backend/src/main/java/com/example/gateway/config/GatewayPipelineConfig.java)
+
+[모델 호출 실패 처리 코드](backend/src/main/java/com/example/gateway/resilience/FallbackChain.java) · [첫 호출 실패 후 다른 제공자를 시도하는 테스트](backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)
 
 ## 왜 만들었나
 
 LLM을 쓰는 서비스가 여러 개라면 모델을 선택하는 방법이나 호출 한도, 캐시, 입력과 출력 검사, 사용량 기록을 서비스마다 구현해야 합니다. 같은 규칙을 적용하고 싶어도 코드가 흩어져 관리하기 어렵습니다. 그래서 게이트웨이를 두고 모델 선택이나 호출 규칙을 한곳에서 바꿀 수 있도록 했습니다.
-
-조직별로 사용량과 비용 한도를 두고, 모델의 비용이나 속도, 장애 여부에 따라 호출할 모델을 고를 수 있도록 했습니다.
 
 ## 요청 흐름
 
@@ -60,7 +62,7 @@ Bearer API 키 -> SHA-256 조회 -> 조직 식별
 | API 키가 없거나 비활성 상태임 | 조직을 인증하지 못하므로 요청을 거절합니다 |
 | 역할, 본문, 토큰 범위, 도구 조합이 잘못됨 | 모델을 부르기 전에 400으로 거절합니다 |
 | 요청 수, 토큰, 비용 한도를 초과함 | 사용량 한도를 추가로 차감하지 않고 모델도 호출하지 않습니다 |
-| 기본 모델 호출 실패 | 서킷 브레이커가 차단한 후보는 건너뛰고, 재시도 한도 안에서 다음 모델을 호출합니다 |
+| 먼저 선택한 모델을 호출하다 실패함 | 장애가 반복돼 잠시 차단한 제공자는 건너뛰고, 재시도 한도 안에서 다른 제공자를 호출합니다 |
 | 같은 입력을 가중치에 따라 분배 | 같은 입력은 동일한 가중치 구간에 배정되고 후보 순서도 유지됩니다 |
 | 캐시 재사용 | 조직, 모델 별칭, 토큰 한도, 도구 설정이 다르면 공유하지 않습니다 |
 | 캐시 정책이 바뀜 | 저장할 때 통과한 응답도 돌려주기 직전에 출력 검사를 다시 거칩니다 |
@@ -78,8 +80,8 @@ Bearer API 키 -> SHA-256 조회 -> 조직 식별
 
 ## 대표 코드와 테스트
 
-- 코드: [모델 호출 실패 처리 코드](backend/src/main/java/com/example/gateway/resilience/FallbackChain.java) - 모델 호출 실패를 종류별로 나누고, 허용된 후보 안에서만 다음 모델을 고릅니다.
-- 테스트: [대체 모델 호출 및 재시도 한도 테스트](backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java) - 재시도를 멈추는 조건과 후보를 다 썼을 때를 확인합니다.
+- [모델 호출 실패 처리 코드](backend/src/main/java/com/example/gateway/resilience/FallbackChain.java)에서 호출 오류에 따라 다음 후보로 넘어가거나 중단하는 기준을 확인할 수 있습니다.
+- [대체 호출과 재시도 한도 테스트](backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)는 다음 제공자가 응답했을 때와 후보를 모두 시도했을 때의 결과를 확인합니다.
 
 ## 실행
 
