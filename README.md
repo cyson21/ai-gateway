@@ -4,7 +4,7 @@
 
 여러 서비스가 대규모 언어 모델(LLM)을 호출할 때 인증과 사용량 제한을 한곳에서 관리할 수 있도록 Spring WebFlux로 게이트웨이를 만들었습니다. 조직마다 호출 한도를 따로 두고, 이미 받아 둔 답변도 같은 조직의 요청에만 재사용합니다.
 
-기본 설정은 실제 모델 API 대신 응답을 흉내 내는 테스트용 제공자 두 개를 사용합니다. 첫 모델 호출에 실패하면 다음 후보가 있는 경우에만 시도하고, 정해진 한도에 도달하면 멈춥니다.
+기본 설정은 실제 모델 API에 연결하지 않고, 테스트용 모델 두 개로 호출 실패 시 다른 모델을 시도하는 과정을 확인합니다. 첫 모델 호출에 실패하면 다음 후보가 있는 경우에만 시도하고, 정해진 한도에 도달하면 멈춥니다.
 
 [백엔드 테스트와 관리 화면 빌드](#실행) · [테스트용 모델 설정 코드](backend/src/main/java/com/example/gateway/config/GatewayPipelineConfig.java)
 
@@ -19,7 +19,7 @@ LLM을 쓰는 서비스가 여러 개라면 모델을 선택하는 방법이나 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-architecture-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-architecture-light.svg">
-  <img alt="AI Gateway 요청 흐름: 조직 확인부터 모델 호출, 응답과 사용량 기록까지 실제 상용 모델을 호출한 결과가 아닙니다." src="docs/assets/readme-architecture-dark.svg">
+  <img alt="AI Gateway 요청 흐름: 조직 확인부터 응답과 사용량 기록까지의 흐름입니다. 기본 구성은 테스트용 모델을 사용하며, 상용 모델 API는 연동하지 않았습니다." src="docs/assets/readme-architecture-dark.svg">
 </picture>
 
 API 키는 해시값으로 조회해 조직을 구분합니다. 요청 본문과 조건이 같은 캐시를 먼저 찾고, 필요하면 입력이 비슷한 캐시를 조회합니다. 모델을 호출할 때는 선택 정책과 장애 대응 규칙을 각각 적용하고, 응답은 JSON 또는 SSE(서버가 이벤트 형태로 데이터를 보내는 방식)로 반환합니다.
