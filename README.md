@@ -106,13 +106,7 @@ Redis와 PostgreSQL·pgvector를 위한 구성과 코드도 포함돼 있습니�
 - [모델 호출 실패 처리 코드](backend/src/main/java/com/example/gateway/resilience/FallbackChain.java)에서 호출 오류에 따라 다음 후보로 넘어가거나 중단하는 기준을 확인할 수 있습니다.
 - [대체 호출과 재시도 한도 테스트](backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)는 다음 제공자가 응답했을 때와 후보를 모두 시도했을 때의 결과를 확인합니다.
 
-### 해 보지 않은 것
-
-- 기본 모델과 임베딩은 테스트용 구현입니다. 실제 OpenAI나 Anthropic의 API를 호출하거나 모델 품질을 검증하지 않았습니다.
-- Chat Completions 필드 일부와 메모리 배치 API만 지원하고, 여러 턴 대화 상태는 따로 저장하지 않습니다.
-- SSE는 완성된 응답을 나눠 보내도록 구현했습니다. 실제 모델이 생성하는 토큰을 실시간으로 중계하는 것은 아닙니다.
-- 기본 캐시, 사용량 제한, 배치, 요청 기록은 메모리에 있어서 재시작하면 사라집니다.
-- PostgreSQL, Redis, Nginx의 Compose 구성은 설정만 확인했습니다. 대규모 부하, 고가용성, 실제 과금 연동은 해 보지 않았습니다.
+기본 구성은 테스트용 모델을 사용합니다. SSE는 이미 완성된 응답을 나눠 보내며, 사용량과 요청 기록은 기본 설정에서 재시작하면 사라집니다. PostgreSQL·Redis·Nginx는 Compose 설정까지만 확인했습니다.
 
 [웹 포트폴리오에서 프로젝트 상세 보기](https://cyson21.github.io/projects/ai-gateway/)
 
