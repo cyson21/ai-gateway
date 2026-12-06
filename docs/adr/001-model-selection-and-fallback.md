@@ -8,7 +8,7 @@
 
 ## 결정
 
-선택 정책은 모델 후보의 순서만 정한다. 호출 단계는 그 순서를 받아 성공하면 멈추고, 실패하면 남은 후보와 시도 한도를 확인한다. 장애가 이어져 서킷 브레이커가 열린 후보는 호출하지 않는다.
+선택 정책은 사용 가능한 모델 후보를 고르고 호출 순서를 정한다. 호출 단계는 그 순서를 받아 성공하면 멈추고, 실패하면 남은 후보와 시도 한도를 확인한다. 장애가 반복된 제공자는 잠시 호출하지 않는다.
 
 ## 대안과 장단점
 
@@ -17,7 +17,7 @@
 
 ## 확인 근거
 
-[기본 모델 설정](../../backend/src/main/java/com/example/gateway/config/GatewayPipelineConfig.java) · [후보 전환 코드](../../backend/src/main/java/com/example/gateway/resilience/FallbackChain.java) · [첫 호출 실패 후 다음 후보가 성공하는 테스트](../../backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)
+[기본 모델 설정](../../backend/src/main/java/com/example/gateway/config/GatewayPipelineConfig.java) · [모델 후보 선택 코드](../../backend/src/main/java/com/example/gateway/router/PolicyRouter.java) · [후보 전환 코드](../../backend/src/main/java/com/example/gateway/resilience/FallbackChain.java) · [첫 호출 실패 후 다음 후보가 성공하는 테스트](../../backend/src/test/java/com/example/gateway/resilience/FallbackChainTest.java)
 
 기본 구성은 테스트용 제공자 두 개를 쓴다. 상용 모델 연동이나 실제 제공자의 장애·요금은 검증하지 않았다.
 
